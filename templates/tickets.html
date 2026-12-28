@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        {% if session.role == 'student' %}
+            <h1>My Tickets</h1>
+        {% elif session.role == 'staff' %}
+            <h1>Tickets Assigned to Me</h1>
+        {% else %}
+            <h1>All Tickets</h1>
+        {% endif %}
+        <p class="subtitle">{{ tickets|length }} ticket(s) found</p>
+    </div>
+
+    {% if session.role == 'student' %}
+        <a href="{{ url_for('new_ticket') }}" class="btn">+ New Ticket</a>
+    {% endif %}
+</div>
+
+<form method="GET" class="filters">
+    <select name="status">
+        <option value="">All statuses</option>
+        {% for status in statuses %}
+            <option value="{{ status }}" {% if status == selected_status %}selected{% endif %}>{{ status }}</option>
+        {% endfor %}
+    </select>
+
+    <select name="category">
+        <option value="">All categories</option>
+        {% for category in categories %}
+            <option value="{{ category.id }}" {% if category.id|string == selected_category %}selected{% endif %}>{{ category.name }}</option>
+        {% endfor %}
+    </select>
+
+    <select name="priority">
+        <option value="">All priorities</option>
+        {% for priority in priorities %}
+            <option value="{{ priority }}" {% if priority == selected_priority %}selected{% endif %}>{{ priority }}</option>
+        {% endfor %}
+    </select>
+
+    <button type="submit" class="btn btn-small">Filter</button>
+    <a href="{{ url_for('tickets') }}" class="btn btn-light btn-small">Clear</a>
+</form>
+
+{% if tickets %}
+<div class="card">
+    <table>
+        <thead>
+            <tr>
+                <th>Ticket</th>
+                <th>Subject</th>
+                <th>Category</th>
+                {% if session.role != 'student' %}<th>Student</th>{% endif %}
+                <th>Assigned To</th>
+                <th>Priority</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for ticket in tickets %}
+            <tr>
+                <td class="ticket-id">TKT-{{ ticket.id }}</td>
+                <td><a href="{{ url_for('ticket_details', ticket_id=ticket.id) }}">{{ ticket.subject }}</a></td>
+                <td>{{ ticket.category_name }}</td>
+                {% if session.role != 'student' %}<td>{{ ticket.student_name }}</td>{% endif %}
+                <td>{{ ticket.staff_name or 'Not assigned' }}</td>
+                <td><span class="badge priority-{{ ticket.priority|lower }}">{{ ticket.priority }}</span></td>
+                <td><span class="badge status-{{ ticket.status|lower|replace(' ', '-') }}">{{ ticket.status }}</span></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="card empty">
+    <p>No tickets to show.</p>
+</div>
+{% endif %}
+{% endblock %}

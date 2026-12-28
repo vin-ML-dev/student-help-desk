@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+{% block title %}TKT-{{ ticket.id }} | Student Help Desk{% endblock %}
+
+{% block content %}
+<a href="{{ url_for('tickets') }}" class="back-link">&larr; Back to tickets</a>
+
+<div class="page-header">
+    <div>
+        <p class="ticket-id">TKT-{{ ticket.id }}</p>
+        <h1>{{ ticket.subject }}</h1>
+    </div>
+    <span class="badge badge-large status-{{ ticket.status|lower|replace(' ', '-') }}">{{ ticket.status }}</span>
+</div>
+
+<div class="ticket-layout">
+
+    <!-- Left side: description and replies -->
+    <div>
+        <div class="card">
+            <h3>Description</h3>
+            <p class="description">{{ ticket.description }}</p>
+        </div>
+
+        <div class="card">
+            <h3>Replies ({{ comments|length }})</h3>
+
+            {% for comment in comments %}
+                <div class="comment {% if comment.user_role != 'student' %}comment-staff{% endif %}">
+                    <div class="comment-header">
+                        <strong>{{ comment.user_name or 'Removed staff' }}</strong>
+                        {% if comment.user_role %}<span class="role-tag">{{ comment.user_role }}</span>{% endif %}
+                        <span class="comment-date">{{ comment.created_at }}</span>
+                    </div>
+                    <p>{{ comment.message }}</p>
+                </div>
+            {% else %}
+                <p class="muted">No replies yet.</p>
+            {% endfor %}
+
+            {% if ticket.status != 'Closed' %}
+                <form method="POST" action="{{ url_for('add_reply', ticket_id=ticket.id) }}" class="reply-form">
+                    <textarea name="message" rows="3" placeholder="Write a reply..." required></textarea>
+                    <button type="submit" class="btn">Send Reply</button>
+                </form>
+            {% else %}
+                <p class="muted">This ticket is closed. No more replies can be added.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Right side: ticket details and actions -->
+    <div>
+        <div class="card">
+            <h3>Details</h3>
+            <div class="detail-row"><span>Category</span><strong>{{ ticket.category_name }}</strong></div>
+            <div class="detail-row"><span>Priority</span>
+                <span class="badge priority-{{ ticket.priority|lower }}">{{ ticket.priority }}</span>
+            </div>
+            <div class="detail-row"><span>Student</span><strong>{{ ticket.student_name }}</strong></div>
+            <div class="detail-row"><span>Assigned to</span><strong>{{ ticket.staff_name or 'Not assigned' }}</strong></div>
+            <div class="detail-row"><span>Created</span><strong>{{ ticket.created_at }}</strong></div>
+        </div>
+
+        {% if session.role == 'admin' %}
+        <div class="card">
+            <h3>Assign Ticket</h3>
+            <form method="POST" action="{{ url_for('assign_ticket', ticket_id=ticket.id) }}">
+                <label for="staff_id">Staff member</label>
+                <select id="staff_id" name="staff_id" required>
+                    <option value="">Choose staff</option>
+                    {% for staff in staff_members %}
+                        <option value="{{ staff.id }}" {% if staff.id == ticket.staff_id %}selected{% endif %}>{{ staff.name }}</option>
+                    {% endfor %}
+                </select>
+
+                <label for="priority">Priority</label>
+                <select id="priority" name="priority">
+                    {% for priority in priorities %}
+                        <option value="{{ priority }}" {% if priority == ticket.priority %}selected{% endif %}>{{ priority }}</option>
+                    {% endfor %}
+                </select>
+
+                <button type="submit" class="btn btn-full">Save</button>
+            </form>
+        </div>
+        {% endif %}
+
+        {% if session.role == 'staff' and ticket.status in ['Open', 'In Progress'] %}
+        <div class="card">
+            <h3>Update Status</h3>
+            <form method="POST" action="{{ url_for('change_status', ticket_id=ticket.id) }}">
+                {% if ticket.status == 'Open' %}
+                    <input type="hidden" name="status" value="In Progress">
+                    <button type="submit" class="btn btn-full">Start Working</button>
+                {% else %}
+                    <input type="hidden" name="status" value="Resolved">
+                    <button type="submit" class="btn btn-green btn-full">Mark as Resolved</button>
+                {% endif %}
+            </form>
+        </div>
+        {% endif %}
+
+        {% if session.role == 'student' and ticket.status == 'Resolved' %}
+        <div class="card">
+            <h3>Is your problem fixed?</h3>
+            <p class="muted">If everything works now, please close the ticket. If not, add a reply.</p>
+            <form method="POST" action="{{ url_for('change_status', ticket_id=ticket.id) }}">
+                <input type="hidden" name="status" value="Closed">
+                <button type="submit" class="btn btn-green btn-full">Yes, Close Ticket</button>
+            </form>
+        </div>
+        {% endif %}
+    </div>
+
+</div>
+{% endblock %}

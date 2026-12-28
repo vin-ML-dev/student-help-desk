@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block title %}Add Staff | Student Help Desk{% endblock %}
+
+{% block content %}
+<a href="{{ url_for('users') }}" class="back-link">&larr; Back to users</a>
+
+<div class="page-header">
+    <div>
+        <h1>Add Staff</h1>
+        <p class="subtitle">Create a login for a new support staff member</p>
+    </div>
+</div>
+
+<div class="card form-card">
+    <form method="POST">
+        <label for="name">Full name</label>
+        <input type="text" id="name" name="name" required>
+
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" required>
+
+        <label for="password">Password (at least 6 characters)</label>
+        <input type="password" id="password" name="password" required>
+
+        <div class="form-actions">
+            <button type="submit" class="btn">Add Staff</button>
+            <a href="{{ url_for('users') }}" class="btn btn-light">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

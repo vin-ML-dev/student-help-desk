@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}New Ticket | Student Help Desk{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>New Ticket</h1>
+        <p class="subtitle">Tell us about your problem and our support team will help you</p>
+    </div>
+</div>
+
+<div class="card form-card">
+    <form method="POST">
+        <label for="subject">Subject</label>
+        <input type="text" id="subject" name="subject" maxlength="100" placeholder="Short title of your problem" required>
+
+        <label for="category_id">Category</label>
+        <select id="category_id" name="category_id" required>
+            <option value="">Choose a category</option>
+            {% for category in categories %}
+                <option value="{{ category.id }}">{{ category.name }}</option>
+            {% endfor %}
+        </select>
+
+        <label for="description">Description</label>
+        <textarea id="description" name="description" rows="6" placeholder="Explain the problem in detail" required></textarea>
+
+        <div class="form-actions">
+            <button type="submit" class="btn">Submit Ticket</button>
+            <a href="{{ url_for('tickets') }}" class="btn btn-light">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
